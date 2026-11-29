@@ -76,3 +76,48 @@ td { padding: .4rem .3rem; text-align: right; border-top: 1px solid var(--line);
 .gsel { display: block; font-size: .7rem; color: var(--dim); margin-top: .5rem; }
 .gline { padding: .45rem 0; border-top: 1px solid var(--line); }
 .gline:first-of-type { border-top: 0; }
+
+/* ===================== MEJORAS PARA CELULAR ===================== */
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); overscroll-behavior-y: none; }
+header { padding-top: calc(.8rem + env(safe-area-inset-top)); }
+/* 16px evita el zoom automático de iPhone al tocar un campo */
+textarea, input, select { font-size: 16px; min-height: 44px; }
+input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
+.btn { min-height: 44px; touch-action: manipulation; }
+.btn.small { min-height: 40px; min-width: 40px; padding: .4rem .7rem; font-size: .8rem; }
+.btn:active, .chip:active, .step:active { transform: scale(.96); }
+.chip { min-height: 44px; padding: .5rem 1rem; }
+.chips input { width: 6rem; }
+/* barra de pestañas abajo, al alcance del pulgar */
+nav#tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 0; overflow: visible; padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); background: rgba(11,16,32,.96); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
+nav#tabs button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .1rem; border: 0; border-radius: 12px; background: transparent; padding: .4rem .1rem; min-height: 52px; font-size: .62rem; }
+nav#tabs button i { font-style: normal; font-size: 1.25rem; line-height: 1; }
+nav#tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav#tabs button.active { background: rgba(255,122,26,.2); color: #fff; }
+main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+/* tarjeta de integrante */
+.member .top b { font-size: 1rem; }
+.member .sets { gap: .45rem; }
+.member .sets .money { font-size: 1.15rem; }
+.member select { min-height: 40px; }
+.arow { min-height: 48px; }
+.arow select { width: 55%; }
+/* contador de sets grande */
+.sets-in { gap: 1rem; margin: .8rem 0; }
+.stepper { display: flex; align-items: center; gap: .5rem; }
+.step { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: #1c2745; color: var(--text); font-size: 1.7rem; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.stepval { min-width: 2rem; text-align: center; font-size: 1.8rem; font-weight: 900; }
+.sets-in b { font-size: 1.4rem; color: var(--dim); }
+/* aviso corto */
+#toast { position: fixed; left: 50%; bottom: calc(5.2rem + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: #1c2745; color: #fff; border: 1px solid var(--win); border-radius: 999px; padding: .6rem 1.1rem; font-weight: 800; font-size: .85rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; max-width: 90vw; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* cuadro para escribir (reemplaza a prompt) */
+.sheet-ov { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 760px; background: var(--card); border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); display: grid; gap: .6rem; animation: up .18s ease-out; }
+.sheet b { font-size: 1rem; } .sheet .hint { margin: 0; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* tablas que no se cortan */
+.card table { display: block; overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (min-width: 700px) { nav#tabs { max-width: 760px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 16px 16px 0 0; border: 1px solid var(--line); border-bottom: 0; } }

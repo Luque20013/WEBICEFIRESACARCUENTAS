@@ -12,6 +12,52 @@
   var signed = function (n) { return (n > 0.005 ? '+' : n < -0.005 ? '−' : '') + money(n); };
   var cls = function (n) { return n > 0.005 ? 'pos' : n < -0.005 ? 'neg' : 'zero'; };
   var nameOf = function (id) { var m = (S.members || {})[id]; return m && m.name; };
+
+  // ---------- ayudas para celular ----------
+  var toastT;
+  function toast(msg) {
+    var t = $('toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 15); } catch (e) { /* */ } }
+  // cuadro propio (reemplaza a prompt): cb(valor) solo si aceptan
+  function ask(title, opts, cb) {
+    opts = opts || {};
+    var input = h('input', { type: opts.type || 'text', value: opts.value == null ? '' : opts.value, inputmode: opts.inputmode || null, step: opts.type === 'number' ? '0.5' : null, min: opts.type === 'number' ? '0' : null, autocomplete: 'off', 'aria-label': title });
+    var close = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+    var ok = function () { var v = input.value; close(); cb(v); };
+    var ov = h('div', { class: 'sheet-ov', on: { click: function (e) { if (e.target === ov) close(); } } },
+      h('div', { class: 'sheet' },
+        h('b', null, title),
+        opts.hint ? h('p', { class: 'hint' }, opts.hint) : null,
+        input,
+        h('div', { class: 'btnrow' },
+          h('button', { class: 'btn', type: 'button', on: { click: close } }, 'Cancelar'),
+          h('button', { class: 'btn fire', type: 'button', on: { click: ok } }, 'Aceptar'))));
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok(); });
+    document.body.appendChild(ov);
+    setTimeout(function () { input.focus(); input.select(); }, 50);
+  }
+  // compartir: hoja nativa del celular; si no hay, abre WhatsApp; si no, copia
+  function shareOut(text) {
+    if (navigator.share) { navigator.share({ text: text }).catch(function () { /* canceló */ }); return; }
+    var url = 'https://wa.me/?text=' + encodeURIComponent(text);
+    var w = window.open(url, '_blank');
+    if (!w) {
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('📋 Copiado: pégalo en WhatsApp'); });
+      else location.href = url;
+    }
+  }
+  function stepper(f, key) {
+    var out = h('output', { class: 'stepval' }, String(f[key]));
+    var bump = function (d) { f[key] = Math.max(0, Math.min(9, f[key] + d)); out.textContent = String(f[key]); buzz(8); };
+    return h('div', { class: 'stepper' },
+      h('button', { class: 'step', type: 'button', 'aria-label': 'Quitar un set', on: { click: function () { bump(-1); } } }, '−'),
+      out,
+      h('button', { class: 'step', type: 'button', 'aria-label': 'Sumar un set', on: { click: function () { bump(1); } } }, '+'));
+  }
+
   var MODE_TITLE = { tri: '🔺 Triangular (3 equipos)', cuad: '🔷 Cuadrangular (4 equipos)', duo: '🤝 Dúo (2 equipos)' };
 
   function append(e, c) {
@@ -45,16 +91,16 @@
     badge.textContent = { local: '📱 Solo en este celular', vivo: '🟢 En vivo', conectando: '🟡 Conectando…' }[ui.status] || '';
     badge.className = 'badge' + (ui.status === 'vivo' ? ' vivo' : '');
     var bn = $('banner');
-    if (Store.mode === 'local') { bn.hidden = false; bn.textContent = '⚠️ Todavía no tiene base de datos: lo que anotes se guarda solo en este celular y nadie más lo ve en vivo. Para activarla sigue el paso 2 del LEEME (crear la base en Firebase y pegar los datos en config.js).'; } else bn.hidden = true;
+    if (Store.mode === 'local') { bn.hidden = false; bn.textContent = '⚠️ Todavía no tiene base de datos: lo que anotes se guarda solo en este celular y nadie más lo ve en vivo. Para activarla sigue el paso "Activar la base de datos en vivo" del LEEME (crear la base en Firebase y pegar los datos en config.js).'; } else bn.hidden = true;
     if (Store.mode === 'local' || !C.pin) { b.style.display = 'none'; return; }
     b.style.display = '';
     b.textContent = ui.unlocked ? '🔓 Admin' : '🔒 Solo ver';
   }
   $('lockBtn').addEventListener('click', function () {
     if (ui.unlocked) { ui.unlocked = false; try { sessionStorage.removeItem('cuentas-admin'); } catch (e) { /* */ } render(); return; }
-    var pin = prompt('PIN de admin:');
-    if (pin == null) return;
-    if (pin === String(C.pin)) { ui.unlocked = true; try { sessionStorage.setItem('cuentas-admin', '1'); } catch (e) { /* */ } render(); } else alert('PIN incorrecto');
+    ask('PIN de admin', { type: 'password', inputmode: 'numeric' }, function (pin) {
+      if (pin === String(C.pin)) { ui.unlocked = true; try { sessionStorage.setItem('cuentas-admin', '1'); } catch (e) { /* */ } render(); } else toast('PIN incorrecto');
+    });
   });
 
   // ---------- integrantes ----------
@@ -83,10 +129,12 @@
   }
   // tardanza: el monto se pone por persona (no es fijo)
   function toggleLate(m, s) {
-    var txt = prompt(s.late ? 'Tardanza actual: ' + money(s.lateAmt) + '. Escribe el nuevo monto (0 para quitarla):' : '¿Cuánto paga de tardanza? (S/)', s.late ? s.lateAmt : L.cfg(S).late);
-    if (txt == null) return;
-    var v = Math.max(0, parseFloat(String(txt).replace(',', '.')) || 0);
-    Store.update('members/' + m.id, v > 0 ? { late: true, lateAmt: v } : { late: false, lateAmt: 0 });
+    ask(s.late ? 'Tardanza de ' + m.name + ' (0 para quitarla)' : '¿Cuánto paga de tardanza ' + m.name + '? (S/)',
+      { type: 'number', inputmode: 'decimal', value: s.late ? s.lateAmt : L.cfg(S).late }, function (txt) {
+        var v = Math.max(0, parseFloat(String(txt).replace(',', '.')) || 0);
+        Store.update('members/' + m.id, v > 0 ? { late: true, lateAmt: v } : { late: false, lateAmt: 0 });
+        toast(v > 0 ? '⏰ Tardanza ' + money(v) : 'Tardanza quitada');
+      });
   }
   // barra para poner la apuesta por set (o la tardanza sugerida): botones 3, 5, 10 o el monto que quieras
   function stakeBar(key) {
@@ -220,20 +268,18 @@
     if (extra) Object.keys(extra).forEach(function (k) { g[k] = extra[k]; });
     Store.push('modes/' + mode + '/games', g);
     f.sa = 0; f.sb = 0;
+    buzz(25); toast('✅ Partido guardado');
   }
 
   function matchCard(mode, teams, formKey, a, b, label, extra) {
     var f = ui.form[formKey] || (ui.form[formKey] = { sa: 0, sb: 0 });
     var who = function (t) { return t.ids.map(nameOf).filter(Boolean).join(', ') || 'sin jugadores'; };
     var side = function (t) { return h('div', { class: 'side' }, h('b', null, t.name), h('small', null, who(t))); };
-    var sel = function (key) {
-      return h('select', { 'aria-label': 'Sets', on: { change: function (e) { f[key] = +e.target.value; } } },
-        [0, 1, 2, 3, 4, 5].map(function (n) { return h('option', { value: n, selected: f[key] === n }, n); }));
-    };
+    var sel = function (key) { return stepper(f, key); };
     return h('div', { class: 'card match' },
       h('div', { class: 'mlabel' }, label),
       h('div', { class: 'vs' }, side(teams[a]), h('b', null, 'VS'), side(teams[b])),
-      h('div', { class: 'sets-in admin-only' }, sel('sa'), '–', sel('sb')),
+      h('div', { class: 'sets-in admin-only' }, sel('sa'), h('b', null, '–'), sel('sb')),
       h('button', { class: 'btn fire block admin-only', type: 'button', on: { click: function () { edit(function () { saveGame(mode, a, b, f, extra); }); } } }, 'Guardar partido'));
   }
 
@@ -317,7 +363,7 @@
     if (Math.abs(r.net) > 0.005) pays.appendChild(h('p', { class: 'hint' }, r.net < 0 ? money(r.net) + ' de deuda sin quien cobre (tardanzas o equipos de distinto tamaño): quedan para la caja.' : money(r.net) + ' a favor sin quien pague (equipos de distinto tamaño).'));
     box.appendChild(pays);
 
-    box.appendChild(h('button', { class: 'btn fire block', type: 'button', on: { click: function () { window.open('https://wa.me/?text=' + encodeURIComponent(shareText()), '_blank'); } } }, 'Enviar cuentas a WhatsApp 💬'));
+    box.appendChild(h('button', { class: 'btn fire block', type: 'button', on: { click: function () { shareOut(shareText()); } } }, 'Enviar cuentas a WhatsApp 💬'));
     box.appendChild(h('button', { class: 'btn block admin-only', type: 'button', on: { click: function () {
       edit(function () {
         if (!confirm('¿Empezar nueva jornada? Se borran los partidos, los sets anotados y las tardanzas. Se quedan los integrantes.')) return;
@@ -386,11 +432,12 @@
     });
     gcard.appendChild(h('button', { class: 'btn', type: 'button', on: { click: function () {
       edit(function () {
-        var txt = prompt('Nombre del grupo:', 'Grupo ' + (groups.length + 1));
+        ask('Nombre del grupo', { value: 'Grupo ' + (groups.length + 1) }, function (txt) {
         var v = String(txt || '').trim().slice(0, 24);
         if (!v) return;
         if (groups.some(function (x) { return x.name.toLowerCase() === v.toLowerCase(); })) { alert('Ya existe un grupo con ese nombre.'); return; }
         Store.set('aparte/groups/' + Store.newId(), { name: v, t: Date.now() });
+        });
       });
     } } }, '➕ Nuevo grupo'));
     box.appendChild(gcard);
@@ -456,7 +503,7 @@
       var lates = people.reduce(function (t, p) { return t + st[p.id].late; }, 0);
       if (lates > 0) pays.appendChild(h('p', { class: 'hint' }, 'Tardanzas: ' + money(lates) + ' en total (se descuentan a cada uno y no van a otro jugador).'));
       box.appendChild(pays);
-      box.appendChild(h('button', { class: 'btn fire block', type: 'button', on: { click: function () { window.open('https://wa.me/?text=' + encodeURIComponent(aparteShare()), '_blank'); } } }, 'Enviar cuenta aparte a WhatsApp 💬'));
+      box.appendChild(h('button', { class: 'btn fire block', type: 'button', on: { click: function () { shareOut(aparteShare()); } } }, 'Enviar cuenta aparte a WhatsApp 💬'));
       box.appendChild(h('button', { class: 'btn danger block admin-only', type: 'button', on: { click: function () {
         edit(function () { if (confirm('¿Limpiar la cuenta aparte? Se borran los asistentes y sus sets. No se puede deshacer.')) Store.remove('aparte'); });
       } } }, '🧹 Limpiar cuenta aparte'));
@@ -474,12 +521,15 @@
   }
   function showTab(name) {
     ui.tab = name;
+    try { localStorage.setItem('cuentas-tab', name); } catch (e) { /* */ }
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === name); });
     Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) { p.classList.toggle('active', p.id === 'p-' + name); });
   }
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); window.scrollTo(0, 0); });
   });
+  try { var _t = localStorage.getItem('cuentas-tab'); if (_t && document.querySelector('#tabs [data-tab="' + _t + '"]')) showTab(_t); } catch (e) { /* */ }
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () { /* */ });
   Store.onStatus(function (st) { ui.status = st; renderLock(); });
   Store.onState(function (s) { S = s || {}; render(); });
 })();

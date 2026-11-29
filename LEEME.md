@@ -30,4 +30,9 @@ Sin esto la app funciona, pero guarda **solo en ese celular** y nadie más ve na
 - No pegues contraseñas ni claves privadas. Los datos de `firebaseConfig` sí pueden ir en `config.js`.
 
 ## Archivos
-`index.html` · `style.css` · `app.js` (pantalla) · `logic.js` (cuentas y rotación de partidos) · `store.js` (guardado local o nube) · `config.js` · `database.rules.json`
+`index.html` · `manifest.json` · `sw.js` · `icon.svg` · `style.css` · `app.js` (pantalla) · `logic.js` (cuentas y rotación de partidos) · `store.js` (guardado local o nube) · `config.js` · `database.rules.json`
+
+## 📱 Instalar como app en el celular
+- **Android (Chrome):** menú ⋮ → *Instalar app* / *Agregar a pantalla de inicio*.
+- **iPhone (Safari):** botón compartir → *Agregar a pantalla de inicio*.
+Necesita estar subida con https (GitHub Pages o Netlify). Abre sin barra del navegador y recuerda la última pestaña.

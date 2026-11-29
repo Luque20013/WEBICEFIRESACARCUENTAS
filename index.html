@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1020" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cuentas" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Cuentas ICEFIRE</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -18,13 +25,13 @@
 
   <div id="banner" class="banner" hidden></div>
 
-  <nav id="tabs">
-    <button type="button" data-tab="members" class="active">👥 Integrantes</button>
-    <button type="button" data-tab="tri">🔺 Triangular</button>
-    <button type="button" data-tab="cuad">🔷 Cuadrangular</button>
-    <button type="button" data-tab="duo">🤝 Dúo</button>
-    <button type="button" data-tab="aparte">🧾 Cuenta aparte</button>
-    <button type="button" data-tab="cuentas">💰 Cuentas</button>
+  <nav id="tabs" aria-label="Secciones">
+    <button type="button" data-tab="members" class="active"><i>👥</i><span>Gente</span></button>
+    <button type="button" data-tab="tri"><i>🔺</i><span>Triangular</span></button>
+    <button type="button" data-tab="cuad"><i>🔷</i><span>Cuadrang.</span></button>
+    <button type="button" data-tab="duo"><i>🤝</i><span>Dúo</span></button>
+    <button type="button" data-tab="aparte"><i>🧾</i><span>Aparte</span></button>
+    <button type="button" data-tab="cuentas"><i>💰</i><span>Cuentas</span></button>
   </nav>
 
   <main>
@@ -42,6 +49,8 @@
     <section id="p-aparte" class="panel"></section>
     <section id="p-cuentas" class="panel"></section>
   </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
