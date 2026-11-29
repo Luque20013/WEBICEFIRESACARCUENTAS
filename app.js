@@ -124,8 +124,8 @@
     var adj = m.adj || {}, last = null;
     Object.keys(adj).forEach(function (k) { if (adj[k].t === t && (!last || (adj[k].at || 0) >= (adj[last].at || 0))) last = k; });
     if (last) Store.remove('members/' + m.id + '/adj/' + last);
-    else if (t === 'w' && m.mw > 0) undoAdj(m, 'w');
-    else if (t === 'l' && m.ml > 0) undoAdj(m, 'l');
+    else if (t === 'w' && m.mw > 0) Store.inc('members/' + m.id + '/mw', -1);
+    else if (t === 'l' && m.ml > 0) Store.inc('members/' + m.id + '/ml', -1);
   }
   // tardanza: el monto se pone por persona (no es fijo)
   function toggleLate(m, s) {
@@ -181,9 +181,9 @@
         h('div', { class: 'sets' },
           h('span', null, 'Ganados ', h('b', { class: 'pos' }, s.w), ' · Perdidos ', h('b', { class: 'neg' }, s.l)),
           h('button', { class: 'btn small admin-only', type: 'button', on: { click: function () { edit(function () { addAdj(m, 'w'); }); } } }, '+ G'),
-          h('button', { class: 'btn small admin-only', type: 'button', disabled: s.manualW <= 0, on: { click: function () { edit(function () { Store.inc('members/' + m.id + '/mw', -1); }); } } }, '− G'),
+          h('button', { class: 'btn small admin-only', type: 'button', disabled: s.manualW <= 0, on: { click: function () { edit(function () { undoAdj(m, 'w'); buzz(10); }); } } }, '− G'),
           h('button', { class: 'btn small admin-only', type: 'button', on: { click: function () { edit(function () { addAdj(m, 'l'); }); } } }, '+ P'),
-          h('button', { class: 'btn small admin-only', type: 'button', disabled: s.manualL <= 0, on: { click: function () { edit(function () { Store.inc('members/' + m.id + '/ml', -1); }); } } }, '− P'),
+          h('button', { class: 'btn small admin-only', type: 'button', disabled: s.manualL <= 0, on: { click: function () { edit(function () { undoAdj(m, 'l'); buzz(10); }); } } }, '− P'),
           h('button', { class: 'btn small admin-only' + (s.late ? ' late-on' : ''), type: 'button', on: { click: function () { edit(function () { toggleLate(m, s); }); } } }, s.late ? '⏰ Tardanza ' + money(s.lateAmt) : '⏰ Tardanza'),
           h('b', { class: 'money ' + cls(s.net), style: 'margin-left:auto' }, signed(s.net))));
       box.appendChild(card);
