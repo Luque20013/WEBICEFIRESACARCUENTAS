@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Cuentas ICEFIRE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="locked">
+  <header>
+    <h1>🔥❄️ Cuentas <em>ICEFIRE</em></h1>
+    <div class="hdr-right">
+      <span id="modeBadge" class="badge"></span>
+      <button id="lockBtn" class="btn small" type="button"></button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <nav id="tabs">
+    <button type="button" data-tab="members" class="active">👥 Integrantes</button>
+    <button type="button" data-tab="tri">🔺 Triangular</button>
+    <button type="button" data-tab="cuad">🔷 Cuadrangular</button>
+    <button type="button" data-tab="duo">🤝 Dúo</button>
+    <button type="button" data-tab="aparte">🧾 Cuenta aparte</button>
+    <button type="button" data-tab="cuentas">💰 Cuentas</button>
+  </nav>
+
+  <main>
+    <section id="p-members" class="panel active">
+      <div class="card admin-only">
+        <h2>Agregar integrantes</h2>
+        <textarea id="mNames" rows="4" placeholder="Escribe o pega los nombres (uno por línea o separados por coma). Sirve pegar la lista de WhatsApp."></textarea>
+        <button id="mAdd" class="btn fire" type="button">Agregar</button>
+      </div>
+      <div id="mList"></div>
+    </section>
+    <section id="p-tri" class="panel"></section>
+    <section id="p-cuad" class="panel"></section>
+    <section id="p-duo" class="panel"></section>
+    <section id="p-aparte" class="panel"></section>
+    <section id="p-cuentas" class="panel"></section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="config.js"></script>
+  <script src="logic.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

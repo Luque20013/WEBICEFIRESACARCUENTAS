@@ -1,0 +1,100 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "cuentas": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "config": {
+        "fee": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        },
+        "late": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        }
+      },
+      "members": {
+        "$id": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['name']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24)",
+          "mw": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "ml": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "late": {
+            ".validate": "newData.isBoolean()"
+          },
+          "here": {
+            ".validate": "newData.isBoolean()"
+          },
+          "lvl": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "lateAmt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+          },
+          "adj": {
+            "$aid": {
+              "t": {
+                ".validate": "newData.isString() && (newData.val() == 'w' || newData.val() == 'l')"
+              },
+              "fee": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              }
+            }
+          }
+        }
+      },
+      "modes": {
+        "$mode": {
+          ".validate": "$mode == 'tri' || $mode == 'cuad' || $mode == 'duo'",
+          "games": {
+            "$gid": {
+              "sa": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+              },
+              "sb": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+              },
+              "fee": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              }
+            }
+          }
+        }
+      },
+      "aparte": {
+        "fee": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+        },
+        "people": {
+          "$id": {
+            "w": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+            },
+            "l": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+            },
+            "late": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "g": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            }
+          }
+        },
+        "groups": {
+          "$gid": {
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            }
+          }
+        }
+      }
+    }
+  }
+}

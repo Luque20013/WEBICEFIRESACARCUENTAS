@@ -1,0 +1,78 @@
+:root { --bg:#0b1020; --card:#131a30; --line:#25304f; --text:#e8ecf8; --dim:#8d97b5; --fire:#ff7a1a; --ice:#5ac8ff; --win:#34d399; --lose:#fb7185; --amber:#fbbf24; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); min-height: 100vh; }
+header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .8rem 1rem; position: sticky; top: 0; z-index: 5; background: linear-gradient(90deg, rgba(255,122,26,.18), rgba(90,200,255,.18)), var(--bg); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 1.1rem; } header h1 em { font-style: normal; color: var(--fire); }
+.hdr-right { display: flex; align-items: center; gap: .5rem; }
+.badge { font-size: .65rem; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .55rem; }
+nav#tabs { display: flex; gap: .4rem; overflow-x: auto; padding: .6rem 1rem; position: sticky; top: 52px; z-index: 4; background: var(--bg); scrollbar-width: none; }
+nav#tabs::-webkit-scrollbar { display: none; }
+nav#tabs button { flex: 0 0 auto; background: var(--card); color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: .5rem .9rem; font-size: .8rem; font-weight: 700; cursor: pointer; }
+nav#tabs button.active { color: #fff; border-color: var(--fire); background: rgba(255,122,26,.18); }
+main { padding: .5rem 1rem 3rem; max-width: 760px; margin: 0 auto; }
+.panel { display: none; } .panel.active { display: block; }
+h2 { font-size: 1rem; margin: .8rem 0 .5rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .8rem; margin-bottom: .7rem; }
+.hint { font-size: .75rem; color: var(--dim); margin: .3rem 0 .7rem; }
+textarea, input, select { width: 100%; background: #0d1326; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .6rem; font-size: .9rem; font-family: inherit; }
+textarea { resize: vertical; margin-bottom: .6rem; }
+input[type=checkbox] { width: auto; }
+.btn { background: #1c2745; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .9rem; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.btn.fire { background: linear-gradient(135deg, #ff7a1a, #ff3d54); border: 0; color: #fff; }
+.btn.small { padding: .35rem .6rem; font-size: .7rem; } .btn.ghost { background: transparent; } .btn.danger { color: var(--lose); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.block { width: 100%; margin-top: .5rem; }
+.locked .admin-only { display: none !important; }
+.member { display: grid; gap: .5rem; }
+.member .top { display: flex; align-items: center; gap: .5rem; }
+.member .top b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member select { width: auto; padding: .3rem .4rem; font-size: .75rem; }
+.member .sets { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .8rem; }
+.member .sets .btn { padding: .35rem .6rem; }
+.money { font-weight: 900; } .pos { color: var(--win); } .neg { color: var(--lose); } .zero { color: var(--dim); }
+.late-on { background: var(--amber) !important; color: #1a1300 !important; border: 0 !important; }
+.setup summary { cursor: pointer; font-weight: 800; font-size: .85rem; }
+.teamnames { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .7rem 0; }
+.teamnames label { font-size: .7rem; color: var(--dim); }
+.assign { margin-top: .6rem; display: grid; gap: .35rem; }
+.arow { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .85rem; }
+.arow select { width: 50%; }
+.round { font-size: .8rem; color: var(--amber); font-weight: 800; margin: .3rem 0; }
+.match .mlabel { font-size: .75rem; color: var(--amber); font-weight: 800; margin-bottom: .5rem; }
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; align-items: center; text-align: center; }
+.side { background: #0d1326; border: 1px solid var(--line); border-radius: 12px; padding: .5rem; }
+.side b { display: block; font-size: .9rem; } .side small { color: var(--dim); font-size: .65rem; }
+.sets-in { display: flex; justify-content: center; align-items: center; gap: .6rem; margin: .6rem 0; }
+.sets-in select { width: 4rem; text-align: center; font-size: 1.1rem; font-weight: 900; }
+.done { color: var(--win); font-weight: 800; font-size: .85rem; }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+th { color: var(--dim); font-size: .65rem; text-align: right; padding: .3rem; } th:first-child, td:first-child { text-align: left; }
+td { padding: .4rem .3rem; text-align: right; border-top: 1px solid var(--line); }
+.lastgames { font-size: .72rem; color: var(--dim); margin: .4rem 0; line-height: 1.5; }
+.pays p { margin: .3rem 0; font-size: .85rem; }
+.cfg { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.cfg label { font-size: .7rem; color: var(--dim); }
+.empty { text-align: center; color: var(--dim); font-size: .85rem; padding: 1.2rem 0; }
+
+.banner { margin: .6rem 1rem 0; padding: .6rem .8rem; border-radius: 12px; background: rgba(251,191,36,.12); border: 1px solid var(--amber); color: var(--amber); font-size: .78rem; line-height: 1.4; }
+.badge.vivo { color: var(--win); border-color: var(--win); }
+.stake .stake-top { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .5rem; }
+.chips { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.chips input { width: 5rem; padding: .4rem .5rem; }
+.chip { background: #0d1326; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: .45rem .8rem; font-weight: 800; font-size: .8rem; cursor: pointer; }
+.chip.on { background: linear-gradient(135deg, #ff7a1a, #ff3d54); border: 0; color: #fff; }
+
+.teamnames-card .mlabel { margin-bottom: .2rem; }
+.teamnames-card .btn { margin-top: .2rem; }
+.teamnames-card .mlabel { font-size: .75rem; color: var(--amber); font-weight: 800; }
+
+.agrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .6rem; }
+.agrid label { font-size: .7rem; color: var(--dim); }
+.btnrow { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.btnrow .btn { flex: 1; }
+
+.grow { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; }
+.gsel { display: block; font-size: .7rem; color: var(--dim); margin-top: .5rem; }
+.gline { padding: .45rem 0; border-top: 1px solid var(--line); }
+.gline:first-of-type { border-top: 0; }
